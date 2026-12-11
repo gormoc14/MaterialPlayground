@@ -1,0 +1,543 @@
+
+package com.gormoc14.materialplayground
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.core.*
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.TextFields
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlin.math.PI
+import kotlin.math.sin
+import kotlin.math.cos
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+
+        setContent {
+            var appTheme by remember { mutableStateOf("System") }
+
+            val dark = when (appTheme) {
+                "Dark" -> true
+                "Light" -> false
+                else -> androidx.compose.foundation.isSystemInDarkTheme()
+            }
+
+            val dynamic = android.os.Build.VERSION.SDK_INT >= 31
+
+            val scheme = when {
+                dynamic && dark -> dynamicDarkColorScheme(this)
+                dynamic -> dynamicLightColorScheme(this)
+                dark -> darkColorScheme()
+                else -> lightColorScheme()
+            }
+
+            MaterialTheme(colorScheme = scheme) {
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = MaterialTheme.colorScheme.background
+                ) {
+                    PlaygroundApp(
+                        appTheme = appTheme,
+                        onThemeChange = { appTheme = it }
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun PlaygroundApp(
+    appTheme: String,
+    onThemeChange: (String) -> Unit
+) {
+    var selectedTab by remember { mutableIntStateOf(0) }
+
+    Scaffold(
+        bottomBar = {
+            NavigationBar {
+                NavigationBarItem(
+                    selected = selectedTab == 0,
+                    onClick = { selectedTab = 0 },
+                    icon = {
+                        Icon(Icons.Rounded.Home, null)
+                    },
+                    label = { Text("Components") }
+                )
+
+                NavigationBarItem(
+                    selected = selectedTab == 1,
+                    onClick = { selectedTab = 1 },
+                    icon = {
+                        Icon(Icons.Rounded.TextFields, null)
+                    },
+                    label = { Text("Typography") }
+                )
+
+                NavigationBarItem(
+                    selected = selectedTab == 2,
+                    onClick = { selectedTab = 2 },
+                    icon = {
+                        Icon(Icons.Rounded.Settings, null)
+                    },
+                    label = { Text("Settings") }
+                )
+            }
+        }
+    ) { padding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+        ) {
+            when (selectedTab) {
+                0 -> ComponentsScreen()
+                1 -> TypographyScreen()
+                2 -> SettingsScreen(
+                    appTheme = appTheme,
+                    onThemeChange = onThemeChange
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun ComponentsScreen() {
+    var sliderValue by remember { mutableFloatStateOf(0.65f) }
+    var switchValue by remember { mutableStateOf(true) }
+    var progress by remember { mutableFloatStateOf(0.65f) }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(20.dp)
+    ) {
+        Text(
+            "Material Playground",
+            style = MaterialTheme.typography.headlineMedium
+        )
+
+        Text(
+            "Components",
+            style = MaterialTheme.typography.titleMedium
+        )
+
+        DemoCard("Buttons") {
+            Button(onClick = {}) {
+                Text("Filled button")
+            }
+
+            FilledTonalButton(onClick = {}) {
+                Text("Tonal button")
+            }
+
+            OutlinedButton(onClick = {}) {
+                Text("Outlined button")
+            }
+
+            TextButton(onClick = {}) {
+                Text("Text button")
+            }
+        }
+
+        DemoCard("Slider") {
+            Text("${(sliderValue * 100).toInt()}%")
+
+            Slider(
+                value = sliderValue,
+                onValueChange = { sliderValue = it }
+            )
+        }
+
+        DemoCard("Switch") {
+            Row(
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text("Enabled")
+                Spacer(Modifier.weight(1f))
+
+                Switch(
+                    checked = switchValue,
+                    onCheckedChange = { switchValue = it }
+                )
+            }
+        }
+
+        DemoCard("Progress indicators") {
+            Text("Progress: ${(progress * 100).toInt()}%")
+
+            Slider(
+                value = progress,
+                onValueChange = { progress = it }
+            )
+
+            HorizontalDivider()
+
+            Text("Linear")
+
+            LinearProgressIndicator(
+                progress = { progress },
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            Text("Circular")
+
+            CircularProgressIndicator(
+                progress = { progress }
+            )
+
+            HorizontalDivider()
+
+            Text("Wavy progress")
+
+            WavyProgressSection(progress)
+        }
+    }
+}
+
+@Composable
+fun WavyProgressSection(progress: Float) {
+    val transition = rememberInfiniteTransition(label = "sharedWave")
+
+    val phase by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = (2f * PI).toFloat(),
+        animationSpec = infiniteRepeatable(
+            animation = tween(
+                durationMillis = 1800,
+                easing = LinearEasing
+            ),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "wavePhase"
+    )
+
+    Text("Linear wavy")
+    WavyProgressBar(progress, phase)
+
+    Text("Circular wavy")
+    CircularWavyProgress(progress, phase)
+}
+
+@Composable
+fun WavyProgressBar(
+    progress: Float,
+    phase: Float
+) {
+    val color = MaterialTheme.colorScheme.primary
+    val track = MaterialTheme.colorScheme.surfaceVariant
+
+    Canvas(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(32.dp)
+    ) {
+        val p = progress.coerceIn(0f, 1f)
+        val center = size.height / 2
+        val amplitude = 4.dp.toPx()
+        val end = size.width * p
+
+        drawLine(
+            track,
+            Offset(0f, center),
+            Offset(size.width, center),
+            strokeWidth = 5.dp.toPx(),
+            cap = StrokeCap.Round
+        )
+
+        if (p > 0f) {
+            val path = Path()
+
+            for (i in 0..120) {
+                val x = end * i / 120f
+                val wave = sin(
+                    (i / 120f * 3f * 2f * PI + phase).toDouble()
+                ).toFloat()
+
+                val y = center + wave * amplitude
+
+                if (i == 0) path.moveTo(x, y)
+                else path.lineTo(x, y)
+            }
+
+            drawPath(
+                path,
+                color,
+                style = androidx.compose.ui.graphics.drawscope.Stroke(
+                    width = 5.dp.toPx(),
+                    cap = StrokeCap.Round
+                )
+            )
+        }
+    }
+}
+
+@Composable
+fun CircularWavyProgress(
+    progress: Float,
+    phase: Float
+) {
+    val color = MaterialTheme.colorScheme.primary
+    val track = MaterialTheme.colorScheme.surfaceVariant
+
+    Canvas(
+        modifier = Modifier.size(80.dp)
+    ) {
+        val p = progress.coerceIn(0f, 1f)
+        val radius = size.minDimension / 2 - 8.dp.toPx()
+
+        val center = Offset(
+            size.width / 2,
+            size.height / 2
+        )
+
+        drawCircle(
+            track,
+            radius = radius,
+            style = androidx.compose.ui.graphics.drawscope.Stroke(
+                5.dp.toPx()
+            )
+        )
+
+        if (p > 0f) {
+            val path = Path()
+            val sweep = 360f * p
+
+            for (i in 0..120) {
+                val fraction = i / 120f
+                val angle = Math.toRadians(
+                    (fraction * sweep - 90f).toDouble()
+                )
+
+                val wave = sin(
+                    (fraction * 3f * 2f * PI + phase).toDouble()
+                ).toFloat()
+
+                val r = radius + wave * 2.dp.toPx()
+
+                val x = center.x + r * cos(angle).toFloat()
+                val y = center.y + r * sin(angle).toFloat()
+
+                if (i == 0) path.moveTo(x, y)
+                else path.lineTo(x, y)
+            }
+
+            drawPath(
+                path,
+                color,
+                style = androidx.compose.ui.graphics.drawscope.Stroke(
+                    width = 5.dp.toPx(),
+                    cap = StrokeCap.Round
+                )
+            )
+        }
+    }
+}
+
+@Composable
+fun TypographyScreen() {
+    var fontSize by remember { mutableFloatStateOf(20f) }
+    var letterSpacing by remember { mutableFloatStateOf(0f) }
+    var weight by remember { mutableFloatStateOf(2f) }
+
+    val weights = listOf(
+        FontWeight.Normal,
+        FontWeight.Medium,
+        FontWeight.SemiBold,
+        FontWeight.Bold
+    )
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(20.dp)
+    ) {
+        Text(
+            "Typography",
+            style = MaterialTheme.typography.headlineMedium
+        )
+
+        Text(
+            "Experiment with the Material design language.",
+            style = MaterialTheme.typography.bodyMedium
+        )
+
+        DemoCard("Font size") {
+            Text("${fontSize.toInt()} sp")
+
+            Slider(
+                value = fontSize,
+                onValueChange = { fontSize = it },
+                valueRange = 14f..36f
+            )
+        }
+
+        DemoCard("Letter spacing") {
+            Text("%.1f sp".format(letterSpacing))
+
+            Slider(
+                value = letterSpacing,
+                onValueChange = { letterSpacing = it },
+                valueRange = 0f..3f
+            )
+        }
+
+        DemoCard("Font weight") {
+            Text(
+                when (weight.toInt()) {
+                    0 -> "Regular"
+                    1 -> "Medium"
+                    2 -> "SemiBold"
+                    else -> "Bold"
+                }
+            )
+
+            Slider(
+                value = weight,
+                onValueChange = { weight = it },
+                valueRange = 0f..3f,
+                steps = 2
+            )
+        }
+
+        DemoCard("Live preview") {
+            Text(
+                "Material Design",
+                fontSize = fontSize.sp,
+                letterSpacing = letterSpacing.sp,
+                fontWeight = weights[weight.toInt()]
+            )
+
+            Text(
+                "The quick brown fox jumps over the lazy dog.",
+                fontSize = fontSize.sp,
+                letterSpacing = letterSpacing.sp,
+                fontWeight = weights[weight.toInt()]
+            )
+
+            Text(
+                "Typography preview",
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
+
+        OutlinedButton(
+            onClick = {
+                fontSize = 20f
+                letterSpacing = 0f
+                weight = 2f
+            },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Reset typography")
+        }
+    }
+}
+
+@Composable
+fun SettingsScreen(
+    appTheme: String,
+    onThemeChange: (String) -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(20.dp)
+    ) {
+        Text(
+            "Settings",
+            style = MaterialTheme.typography.headlineMedium
+        )
+
+        DemoCard("Appearance") {
+            Text("App theme")
+
+            listOf("System", "Light", "Dark").forEach { theme ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    RadioButton(
+                        selected = appTheme == theme,
+                        onClick = { onThemeChange(theme) }
+                    )
+
+                    Text(
+                        theme,
+                        modifier = Modifier.padding(start = 8.dp)
+                    )
+                }
+            }
+        }
+
+        DemoCard("About") {
+            Text(
+                "Material Playground",
+                style = MaterialTheme.typography.titleMedium
+            )
+
+            Text(
+                "Version 1.0.1 Beta",
+                style = MaterialTheme.typography.bodyMedium
+            )
+
+            Text(
+                "A playground for exploring Material Design components.",
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
+    }
+}
+
+@Composable
+fun DemoCard(
+    title: String,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp)
+    ) {
+        Column(
+            modifier = Modifier.padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            Text(
+                title,
+                style = MaterialTheme.typography.titleMedium
+            )
+
+            content()
+        }
+    }
+}
