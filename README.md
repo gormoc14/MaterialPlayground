@@ -4,4 +4,4 @@
 ![Recommended Android](https://img.shields.io/badge/Recommended-Android%2012%2B-3DDC84?style=flat-square&logo=android&logoColor=white) ![Downloads](https://img.shields.io/github/downloads/gormoc14/MaterialPlayground/total?style=flat-square&color=A8C7FA&label=Downloads&logo=github&logoColor=white) ![License](https://img.shields.io/github/license/gormoc14/MaterialPlayground?style=flat-square&color=D0BCFF&label=License)
 
 # Material-Playground
-Material Playground is an Open Source app developed with Kotlin and Jetpack Compose play with Google's Material 3 Components.
+Material Playground is a free and open-source Android app built with Kotlin and Jetpack Compose, designed to explore Google's Material Design language, Material 3 Expressive.
