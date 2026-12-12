@@ -5,3 +5,7 @@
 
 # Material-Playground
 Material Playground is a free and open-source Android app built with Kotlin and Jetpack Compose, designed to explore Google's Material Design language, Material 3 Expressive.
+
+# AI Transparency Notice
+
+Some elements of Material Playground were created with the assistance of AI tools. All final design and development decisions are made by the project developer.
