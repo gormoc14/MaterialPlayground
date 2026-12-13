@@ -1,5 +1,5 @@
-![1000034827](https://github.com/user-attachments/assets/490aa9b7-50b9-494f-9723-5709c57c8ebe)
-![1000034828](https://github.com/user-attachments/assets/44b5a8bd-6a5f-4c21-8dd0-ad23afd63722)
+<img width="3203" height="1280" alt="1000034827" src="https://github.com/user-attachments/assets/508052d1-659b-48e7-862b-98401e9cf74f" />
+<img width="3203" height="1860" alt="1000034882" src="https://github.com/user-attachments/assets/39ab0a82-700d-43ee-9117-91ed4b66b1d0" />
 
 ![Recommended Android](https://img.shields.io/badge/Recommended-Android%2012%2B-3DDC84?style=flat-square&logo=android&logoColor=white) ![Downloads](https://img.shields.io/github/downloads/gormoc14/MaterialPlayground/total?style=flat-square&color=A8C7FA&label=Downloads&logo=github&logoColor=white) ![License](https://img.shields.io/github/license/gormoc14/MaterialPlayground?style=flat-square&color=D0BCFF&label=License)
 
