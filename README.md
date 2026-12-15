@@ -1,4 +1,4 @@
-![1000035012](https://github.com/user-attachments/assets/46d9d22d-7ac1-4e15-9879-3e5e1ac08a8e)
+![1000035013](https://github.com/user-attachments/assets/f19f031d-7ba9-4583-af5e-efe4d391bfd1)
 
 ![Recommended Android](https://img.shields.io/badge/Recommended-Android%2012%2B-3DDC84?style=flat-square&logo=android&logoColor=white) ![Downloads](https://img.shields.io/github/downloads/gormoc14/MaterialPlayground/total?style=flat-square&color=A8C7FA&label=Downloads&logo=github&logoColor=white) ![License](https://img.shields.io/github/license/gormoc14/MaterialPlayground?style=flat-square&color=D0BCFF&label=License)
 
