@@ -9,13 +9,13 @@ Material Playground is a free and open-source Android app built with Kotlin and 
 
 # Features
 
-Components: 
+**Components**: 
 Explore Material 3 Expressive components and their visual styles, with a focus on modern Android UI design.
 
-Typography: 
+**Typography**: 
 Discover and experiment with typography, text styles and font appearances inspired by Google's design language.
 
-Colours:
+**Colours**:
 The Colours tab lets you generate and explore dynamic Material You colour palettes. It displays a range of tonal shades for each colour, from light to dark, with individual HEX values that you can quickly copy.
 
 
