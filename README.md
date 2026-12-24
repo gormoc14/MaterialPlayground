@@ -19,9 +19,3 @@ Discover and experiment with typography, text styles and font appearances inspir
 
 **Colours**:
 The Colours tab lets you generate and explore dynamic Material You colour palettes. It displays a range of tonal shades for each colour, from light to dark, with individual HEX values that you can quickly copy.
-
-
-
-# AI Transparency Notice
-
-Some elements of Material Playground were created with the assistance of AI tools. All final design and development decisions are made by the project developer.
